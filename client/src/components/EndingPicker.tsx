@@ -1,11 +1,10 @@
 import Field from "./Field";
 
-export type EndingStyle = "random" | "friendly" | "custom";
+export type EndingStyle = "friendly" | "custom";
 
 const STYLES: { value: EndingStyle; label: string; example: string }[] = [
-  { value: "random", label: "Random", example: "x7kq2m9p" },
-  { value: "friendly", label: "Friendly", example: "cosy-lisbon-427" },
   { value: "custom", label: "My own", example: "summer-sale" },
+  { value: "friendly", label: "Pick a friendly one", example: "cosy-lisbon-427" },
 ];
 
 interface Props {
@@ -18,7 +17,7 @@ interface Props {
   suggestions: string[];
 }
 
-/** Chooses what comes after the slash. */
+/** Chooses what comes after the slash. Without this, it's 8 random characters. */
 export default function EndingPicker({
   style,
   onStyleChange,
@@ -33,7 +32,7 @@ export default function EndingPicker({
 
       {/* These are ordinary radio buttons underneath, so the arrow keys and
           screen readers work the way people expect. */}
-      <div className="grid grid-cols-3 rounded-2xl bg-wall p-1">
+      <div className="grid grid-cols-2 rounded-2xl bg-wall p-1">
         {STYLES.map(({ value, label, example }) => (
           <label
             key={value}

@@ -30,7 +30,10 @@ With the app running:
 ```bash
 docker compose exec backend npm test
 docker compose exec frontend npm test
+docker compose exec backend npm run test:smoke
 ```
+
+The last one checks the app that is running, from creating a link to watching it expire, and cleans up after itself.
 
 The backend tests use a real Postgres, in a separate `rff_test` database, so they never touch your links.
 

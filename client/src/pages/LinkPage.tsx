@@ -4,6 +4,7 @@ import EditLinkForm from "../components/EditLinkForm";
 import LinkStatsPanel from "../components/LinkStatsPanel";
 import PaperPlane from "../components/PaperPlane";
 import ShortLinkPass from "../components/ShortLinkPass";
+import Sky from "../components/Sky";
 import {
   deleteLink,
   getLink,
@@ -80,38 +81,48 @@ export default function LinkPage() {
 
       {link && stats && (
         <>
-          <div className="grid items-center gap-x-16 gap-y-12 py-6 lg:min-h-[58vh] lg:grid-cols-[1fr_1.1fr]">
-            <div>
-              {/* The pass next to it already shows the name in large letters. */}
-              <h1 className="sr-only">{link.slug}</h1>
-              <p aria-live="polite" className="font-semibold leading-[0.9] tracking-[-0.055em]">
-                <span className="block text-[clamp(6rem,17vw,15rem)] tabular-nums">
-                  {link.clickCount.toLocaleString()}
-                </span>
-                <span className="mt-4 block text-3xl tracking-[-0.03em]">
-                  {link.clickCount === 1 ? "click" : "clicks"}
-                </span>
-              </p>
-              <p className="mt-5 max-w-[24em] text-soft">
-                {live
-                  ? "You're watching live. Open the link in another tab, then come back and see."
-                  : "Connecting to live clicks…"}
-              </p>
-            </div>
-            <div className="min-w-0">
-              <ShortLinkPass link={link} />
-              <div className="mt-6 flex flex-wrap items-baseline gap-x-7 gap-y-3 px-2">
-                <button className="text-link" onClick={() => setMode("edit")}>
-                  Edit link
-                </button>
-                <button className="text-link" onClick={() => setMode("confirmDelete")}>
-                  Delete link
-                </button>
+          {/* The same sky as in the window, mirrored so that the sun is behind the
+              pass. The blue tint on the left keeps the white number readable. */}
+          <div className="relative isolate overflow-hidden rounded-[36px] bg-sky">
+            <Sky className="absolute inset-0 -z-10 -scale-x-100" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0f3a7d]/85 via-[#0f3a7d]/75 to-transparent lg:bg-gradient-to-r lg:via-35% lg:to-[58%]" />
+
+            <div className="grid items-center gap-x-16 gap-y-10 p-5 sm:p-10 lg:min-h-[60vh] lg:grid-cols-[1fr_1.15fr] lg:p-14">
+              <div className="px-2 pt-4 text-white sm:px-0 lg:pt-0">
+                {/* The pass next to it already shows the name in large letters. */}
+                <h1 className="sr-only">{link.slug}</h1>
+                <p aria-live="polite" className="font-semibold leading-[0.9] tracking-[-0.055em]">
+                  <span className="block text-[clamp(6rem,15vw,14rem)] tabular-nums">
+                    {link.clickCount.toLocaleString()}
+                  </span>
+                  <span className="mt-4 block text-3xl tracking-[-0.03em]">
+                    {link.clickCount === 1 ? "click" : "clicks"}
+                  </span>
+                </p>
+                <p className="mt-5 max-w-[22em]">
+                  {live
+                    ? "You're watching live. Open the link in another tab, then come back and see."
+                    : "Connecting to live clicks…"}
+                </p>
               </div>
-              <dl className="mt-6 space-y-3 px-2 text-base">
-                <Address label="Goes to" url={link.destinationUrl} />
-                {link.fallbackUrl && <Address label="Late visitors go to" url={link.fallbackUrl} />}
-              </dl>
+              <div className="min-w-0">
+                <ShortLinkPass link={link} />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-start justify-between gap-x-16 gap-y-6 px-2 sm:px-10 lg:px-14">
+            <dl className="flex min-w-0 flex-wrap gap-x-16 gap-y-4">
+              <Address label="Goes to" url={link.destinationUrl} />
+              {link.fallbackUrl && <Address label="Late visitors go to" url={link.fallbackUrl} />}
+            </dl>
+            <div className="flex gap-7">
+              <button className="text-link" onClick={() => setMode("edit")}>
+                Edit link
+              </button>
+              <button className="text-link" onClick={() => setMode("confirmDelete")}>
+                Delete link
+              </button>
             </div>
           </div>
 

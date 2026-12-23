@@ -64,7 +64,7 @@ export default function LinkList({ latest }: Props) {
   const hasNoLinks = result?.total === 0 && !search;
 
   return (
-    <section id="your-links" aria-labelledby="your-links-title" className="min-h-[60vh] bg-white py-20 lg:py-28">
+    <section id="your-links" aria-labelledby="your-links-title" className="relative z-20 min-h-[80vh] rounded-t-[40px] bg-white py-20 lg:py-28">
       <div className="page">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <div>

@@ -11,6 +11,7 @@ export default {
         wall: "#eceef0",
         line: "#d5d9de",
         edge: "#858c95",
+        sky: "#3a72bd",
         good: "#1c6b3c",
         warn: "#8a4f00",
         danger: "#a3231b",

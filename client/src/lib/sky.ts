@@ -8,6 +8,14 @@
 const FRAME_MS = 32;
 const FRAMES_PER_CHECK = 30;
 const TOO_SLOW_MS = 55;
+const PAUSE_AFTER_SCROLL_MS = 120;
+
+/**
+ * However big the sky is on screen, we never work out more pixels than this and
+ * let the browser stretch the result. Clouds are soft, so it hardly shows, and a
+ * wide sky costs no more than the small one in the window.
+ */
+const MAX_PIXELS = 110_000;
 
 const VERTEX_SHADER = `
   attribute vec2 corner;
@@ -56,7 +64,7 @@ const FRAGMENT_SHADER = `
   }
 
   void main() {
-    vec2 uv = (gl_FragCoord.xy * 2.0 - size) / size.x;
+    vec2 uv = (gl_FragCoord.xy * 2.0 - size) / min(size.x, size.y);
     vec3 eye = vec3(time * 0.22, 1.25, 0.0);
     vec3 look = normalize(vec3(uv.x * 0.62, uv.y * 0.62 - 0.25, 1.35));
     vec3 sun = normalize(vec3(-0.30, 0.115, 1.0));
@@ -127,10 +135,21 @@ export function startSky(canvas: HTMLCanvasElement): () => void {
   let lastDraw = 0;
   let frames = 0;
   let checkStarted = performance.now();
+  let lastScroll = -Infinity;
+
+  // Scrolling has to feel smooth, and that matters more than the clouds. So we
+  // hold them still while the page moves. They drift so slowly that it doesn't
+  // show, and the graphics card has its hands free.
+  const onScroll = () => {
+    lastScroll = performance.now();
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
 
   function draw(now: number) {
-    const width = Math.max(1, Math.round(canvas.clientWidth * sharpness));
-    const height = Math.max(1, Math.round(canvas.clientHeight * sharpness));
+    const area = canvas.clientWidth * canvas.clientHeight * sharpness ** 2;
+    const scale = sharpness * Math.min(1, Math.sqrt(MAX_PIXELS / area));
+    const width = Math.max(1, Math.round(canvas.clientWidth * scale));
+    const height = Math.max(1, Math.round(canvas.clientHeight * scale));
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
@@ -142,6 +161,13 @@ export function startSky(canvas: HTMLCanvasElement): () => void {
   }
 
   function tick(now: number) {
+    if (now - lastScroll < PAUSE_AFTER_SCROLL_MS) {
+      // Leave this break out of the speed check, or we'd think we were slow.
+      frames = 0;
+      checkStarted = now;
+      nextFrame = requestAnimationFrame(tick);
+      return;
+    }
     if (now - lastDraw >= FRAME_MS) {
       draw(now);
       lastDraw = now;
@@ -179,6 +205,7 @@ export function startSky(canvas: HTMLCanvasElement): () => void {
   if (!reducedMotion) nextFrame = requestAnimationFrame(tick);
 
   return () => {
+    window.removeEventListener("scroll", onScroll);
     observer.disconnect();
     cancelAnimationFrame(nextFrame);
     gl.deleteProgram(program);

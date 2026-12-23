@@ -5,6 +5,7 @@
   "scripts": {
     "start": "nodemon",
     "test": "vitest run",
+    "test:smoke": "tsx test/smoke.ts",
     "typecheck": "tsc --noEmit",
     "migration:new": "tsx ./src/db/create-db-migration.js",
     "migration:up": "knex --knexfile ./src/db/knexfile.js --client pg migrate:up",

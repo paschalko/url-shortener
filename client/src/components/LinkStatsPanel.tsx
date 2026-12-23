@@ -18,12 +18,12 @@ export default function LinkStatsPanel({ stats: { daily, referrers } }: { stats:
         <div
           role="img"
           aria-label={`Clicks per day for the last ${daily.length} days. The busiest day had ${busiest}.`}
-          className="mt-8 flex h-52 items-end gap-[3px] border-b border-ink"
+          className="mt-8 flex h-52 items-end gap-[3px] border-b border-line"
         >
           {daily.map(({ date, clicks }) => (
             <div key={date} title={`${formatDay(date)}: ${clicks}`} className="group flex h-full flex-1 items-end">
               <div
-                className="w-full rounded-t-[4px] bg-ink transition-[height] duration-500 group-hover:bg-soft"
+                className="w-full rounded-t-[4px] bg-sky transition-[height] duration-500 group-hover:bg-ink"
                 style={{ height: `${(clicks / busiest) * 100}%` }}
               />
             </div>

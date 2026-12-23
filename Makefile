@@ -13,3 +13,4 @@ down:
 test:
 	docker compose exec backend npm test
 	docker compose exec frontend npm test
+	docker compose exec backend npm run test:smoke

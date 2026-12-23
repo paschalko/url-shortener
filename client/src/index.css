@@ -159,6 +159,44 @@
   }
 }
 
+/*
+ * Scrolling down lifts the shade and brings the window closer, while the list
+ * of links slides over it.
+ *
+ * The browser ties these to the scrollbar by itself, without any JavaScript.
+ * They only change "transform", which is the cheapest thing to animate, because
+ * the page never has to be laid out again. Browsers that don't know this
+ * feature yet skip the whole block and show the page standing still.
+ */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .window-shade[data-open="false"] {
+      animation: shade-lifts linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 55vh;
+    }
+    @media (min-width: 1024px) {
+      .window {
+        animation: window-comes-closer linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+    }
+  }
+}
+
+@keyframes shade-lifts {
+  to {
+    transform: translateY(-103%);
+  }
+}
+
+@keyframes window-comes-closer {
+  to {
+    transform: translateY(26vh) scale(1.3);
+  }
+}
+
 /* Some people get dizzy from motion and tell their device so. Respect that. */
 @media (prefers-reduced-motion: reduce) {
   *,
