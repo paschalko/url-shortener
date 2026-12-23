@@ -1,0 +1,7 @@
+{
+  "watch": ["src"],
+  "ext": ".ts,.js",
+  "ignore": ["src/db/migrations"],
+  "signal": "SIGTERM",
+  "exec": "tsx ./src/rest-api.ts"
+}

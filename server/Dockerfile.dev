@@ -1,0 +1,17 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package.json package.json
+COPY package-lock.json package-lock.json
+
+RUN npm install
+
+COPY . .
+
+ENV HOST=0.0.0.0
+
+# Start nodemon directly instead of through "npm start". npm doesn't pass on the
+# signal that Docker sends when it wants us to stop, so we would be cut off
+# before the last clicks are saved.
+CMD ["node_modules/.bin/nodemon"]

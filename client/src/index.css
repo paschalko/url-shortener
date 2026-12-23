@@ -1,0 +1,55 @@
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/b612-mono/400.css";
+@import "@fontsource/b612-mono/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-lg text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-ink;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-lg bg-white p-5 sm:p-6;
+  }
+  .input {
+    @apply h-12 w-full rounded-md border border-muted/60 bg-white px-3 text-lg placeholder:text-muted/80 aria-[invalid=true]:border-danger;
+  }
+  /* The dashed line where the stub tears off, with a notch at each end. On a
+     phone the stub moves below the ticket, so the line turns sideways. */
+  .tear-line {
+    @apply border-t-2 border-dashed border-ink/60 sm:border-l-2 sm:border-t-0;
+  }
+  .tear-line::before,
+  .tear-line::after {
+    content: "";
+    @apply absolute h-7 w-7 rounded-full bg-page;
+  }
+  .tear-line::before {
+    @apply -left-3.5 -top-[15px];
+  }
+  .tear-line::after {
+    @apply -right-3.5 -top-[15px] sm:-bottom-3.5 sm:-left-[15px] sm:right-auto sm:top-auto;
+  }
+  .button {
+    @apply inline-flex h-12 items-center justify-center whitespace-nowrap rounded-md px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .button-primary {
+    @apply button bg-sign hover:bg-sign-dark;
+  }
+  .button-secondary {
+    @apply button border border-muted/60 bg-white hover:bg-page;
+  }
+  .button-danger {
+    @apply button bg-danger text-white hover:bg-danger/90;
+  }
+}

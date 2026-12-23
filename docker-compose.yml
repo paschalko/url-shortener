@@ -1,0 +1,113 @@
+name: rff-url-shortener
+
+services:
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: rff
+      POSTGRES_USER: rff
+      POSTGRES_DB: rff
+    healthcheck:
+      # The very first time it runs, Postgres starts a temporary server to set
+      # itself up, then restarts. That temporary server can't be reached over the
+      # network, so asking for 127.0.0.1 makes sure we wait for the real one.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rff -d rff"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  db-migration:
+    container_name: db-migration
+    depends_on:
+      db:
+        condition: service_healthy
+    build:
+      context: ./server
+      dockerfile: Dockerfile.dev
+    env_file: .env
+    environment:
+      - DB_CONNECTION_URI=postgres://rff:rff@db/rff?sslmode=disable
+    command: npm run migration:latest
+    volumes:
+      - ./server/src:/app/src
+
+  backend:
+    container_name: dev-api
+    build:
+      context: ./server
+      dockerfile: Dockerfile.dev
+    depends_on:
+      db:
+        condition: service_started
+      db-migration:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    ports:
+      - 8000:8000
+    environment:
+      - NODE_ENV=development
+      - DB_CONNECTION_URI=postgres://rff:rff@db/rff?sslmode=disable
+      - TELEMETRY_ENABLED=false
+    volumes:
+      - ./server/src:/app/src
+      - ./server/test:/app/test
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    container_name: dev-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    build:
+      context: ./client
+      dockerfile: Dockerfile.dev
+    ports:
+      - 3000:3000
+    volumes:
+      - ./client/src:/app/src/ # mounted whole src to avoid missing reload on new files
+      - ./client/public:/app/public
+    env_file: .env
+
+  # The two services below are optional helpers that came with the template. The
+  # app doesn't need them, so a plain "docker compose up" leaves them out and
+  # starts faster. To include them: docker compose --profile tools up
+  pgadmin:
+    profiles: ["tools"]
+    image: dpage/pgadmin4
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: pass
+    volumes:
+      - ./servers.json:/pgadmin4/servers.json
+    ports:
+      - 5050:80
+    depends_on:
+      - db
+
+  smtp-server:
+    profiles: ["tools"]
+    container_name: dev-smtp-server
+    image: lytrax/mailhog:latest # https://github.com/mailhog/MailHog/issues/353#issuecomment-821137362
+    restart: always
+    logging:
+      driver: "none" # disable saving logs
+    ports:
+      - 1025:1025 # SMTP server
+      - 8025:8025 # Web UI
+
+volumes:
+  postgres-data:
+    driver: local
