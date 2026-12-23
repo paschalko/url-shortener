@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseUrlInput } from "./url";
 
+// The form should be forgiving about how people paste links, and strict about
+// things that aren't links at all.
 describe("parseUrlInput", () => {
   it.each([
     ["https://example.com/a?b=c#d", "https://example.com/a?b=c#d"],

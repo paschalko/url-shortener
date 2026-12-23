@@ -5,6 +5,10 @@ interface Props {
   detail?: string;
 }
 
+/**
+ * For addresses that lead nowhere. The link page uses it too, with its own words,
+ * for a link that was deleted or that belongs to another browser.
+ */
 export default function NotFoundPage({
   title = "Page not found",
   detail = "Check the address, or go back and start from your links.",

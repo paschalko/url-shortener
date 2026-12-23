@@ -13,8 +13,15 @@ interface Props {
   children?: ReactNode;
 }
 
-/** A short link drawn as a boarding pass, with its QR code on the stub. */
+/**
+ * A short link drawn as a boarding pass, with its QR code on the stub.
+ *
+ * On a phone the stub moves below the rest, because there isn't enough room to
+ * put the two side by side.
+ */
 export default function ShortLinkPass({ link, children }: Props) {
+  // The share button needs the QR code too, to draw it into the picture. Rather
+  // than making a second one, we hand it the one that is already on the page.
   const qrCode = useRef<SVGSVGElement>(null);
   const { host, ending } = splitShortUrl(link.shortUrl);
 
@@ -32,6 +39,8 @@ export default function ShortLinkPass({ link, children }: Props) {
         </a>
 
         <dl className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-base leading-snug">
+          {/* Only the name of the site fits here. The link's own page shows the
+              full address. */}
           <Detail label="Destination" value={new URL(link.destinationUrl).hostname} />
           <Detail label="Seats" value={describeSeats(link)} />
           <Detail
@@ -60,6 +69,7 @@ export default function ShortLinkPass({ link, children }: Props) {
   );
 }
 
+/** One small label with its value underneath, such as "Seats, 2 of 2 left". */
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">

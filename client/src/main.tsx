@@ -6,6 +6,13 @@ import HomePage from "./pages/HomePage";
 import LinkPage from "./pages/LinkPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
+/**
+ * Where the web app starts. The header is on every page, and the address decides
+ * which page goes below it.
+ *
+ * StrictMode only does something while developing. It runs every effect twice on
+ * purpose, which quickly shows you the ones that don't clean up after themselves.
+ */
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
@@ -20,6 +27,7 @@ createRoot(document.getElementById("root")!).render(
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/links/:slug" element={<LinkPage />} />
+          {/* The star matches whatever is left over, so it has to come last. */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
