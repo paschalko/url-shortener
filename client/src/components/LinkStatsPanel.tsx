@@ -1,49 +1,49 @@
 import type { LinkStats } from "../lib/api";
 
-const formatDay = (date: string) =>
-  new Date(date).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
+// The server counts days in UTC, so we have to show them in UTC as well.
+const dayFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
+const formatDay = (date: string) => dayFormat.format(new Date(date));
 
-interface Props {
-  stats: LinkStats;
-  total: number;
-}
-
-export default function LinkStatsPanel({ stats: { daily, referrers }, total }: Props) {
-  if (total === 0) {
-    return <p className="panel text-muted">No clicks yet. They show up here a second or two after someone follows the link.</p>;
-  }
-
+/** Clicks per day, and the sites that people came from. */
+export default function LinkStatsPanel({ stats: { daily, referrers } }: { stats: LinkStats }) {
+  // At least 1, so that a link without clicks doesn't make us divide by zero.
   const busiest = Math.max(1, ...daily.map((day) => day.clicks));
-  const recent = daily.reduce((sum, day) => sum + day.clicks, 0);
+
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      <figure className="panel md:col-span-2">
-        <figcaption className="font-medium">
-          Last {daily.length} days: {recent} {recent === 1 ? "click" : "clicks"}
+    <div className="grid gap-x-20 gap-y-14 lg:grid-cols-[1.6fr_1fr]">
+      <figure>
+        <figcaption>
+          <h2 className="text-3xl">Last {daily.length} days</h2>
         </figcaption>
         <div
           role="img"
-          aria-label={`Clicks per day. The busiest day had ${busiest}.`}
-          className="mt-5 flex h-40 items-end gap-0.5 border-b border-ink"
+          aria-label={`Clicks per day for the last ${daily.length} days. The busiest day had ${busiest}.`}
+          className="mt-8 flex h-52 items-end gap-[3px] border-b border-ink"
         >
           {daily.map(({ date, clicks }) => (
-            <div key={date} title={`${formatDay(date)}: ${clicks}`} className="flex h-full flex-1 items-end hover:bg-page">
-              <div className="w-full rounded-t-sm bg-ink" style={{ height: `${(clicks / busiest) * 100}%` }} />
+            <div key={date} title={`${formatDay(date)}: ${clicks}`} className="group flex h-full flex-1 items-end">
+              <div
+                className="w-full rounded-t-[4px] bg-ink transition-[height] duration-500 group-hover:bg-soft"
+                style={{ height: `${(clicks / busiest) * 100}%` }}
+              />
             </div>
           ))}
         </div>
-        <div className="mt-2 flex justify-between text-base text-muted">
+        <div className="mt-3 flex justify-between text-base text-soft">
           <span>{formatDay(daily[0].date)}</span>
+          <span>Most in a day: {Math.max(...daily.map((day) => day.clicks))}</span>
           <span>Today (UTC)</span>
         </div>
       </figure>
-      <div className="panel">
-        <h3 className="font-medium">Where clicks come from</h3>
-        <ul className="mt-4 space-y-2">
+
+      <div>
+        <h2 className="text-3xl">Where people came from</h2>
+        <ul className="mt-6">
+          {referrers.length === 0 && <li className="text-soft">Nobody has opened it yet.</li>}
           {referrers.map(({ host, clicks }) => (
-            <li key={host ?? "direct"} className="flex justify-between gap-4">
+            <li key={host ?? "direct"} className="flex justify-between gap-6 border-b border-line py-3">
               <span className="truncate">{host ?? "Direct or unknown"}</span>
-              <span className="tabular-nums">{clicks}</span>
+              <span className="font-semibold tabular-nums">{clicks.toLocaleString()}</span>
             </li>
           ))}
         </ul>

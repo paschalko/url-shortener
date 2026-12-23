@@ -1,8 +1,4 @@
-@import "@fontsource/barlow/400.css";
-@import "@fontsource/barlow/500.css";
-@import "@fontsource/barlow/600.css";
-@import "@fontsource/b612-mono/400.css";
-@import "@fontsource/b612-mono/700.css";
+@import "@fontsource-variable/instrument-sans";
 
 @tailwind base;
 @tailwind components;
@@ -10,46 +6,169 @@
 
 @layer base {
   body {
-    @apply bg-page font-sans text-lg text-ink antialiased;
+    @apply bg-wall font-sans text-[19px] leading-normal text-ink antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-semibold leading-none tracking-[-0.04em];
   }
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-ink;
+    @apply outline outline-2 outline-offset-[3px] outline-ink;
   }
 }
 
 @layer components {
-  .panel {
-    @apply rounded-lg bg-white p-5 sm:p-6;
+  .page {
+    @apply mx-auto w-full max-w-[1360px] px-5 sm:px-10 lg:px-16;
   }
   .input {
-    @apply h-12 w-full rounded-md border border-muted/60 bg-white px-3 text-lg placeholder:text-muted/80 aria-[invalid=true]:border-danger;
-  }
-  /* The dashed line where the stub tears off, with a notch at each end. On a
-     phone the stub moves below the ticket, so the line turns sideways. */
-  .tear-line {
-    @apply border-t-2 border-dashed border-ink/60 sm:border-l-2 sm:border-t-0;
-  }
-  .tear-line::before,
-  .tear-line::after {
-    content: "";
-    @apply absolute h-7 w-7 rounded-full bg-page;
-  }
-  .tear-line::before {
-    @apply -left-3.5 -top-[15px];
-  }
-  .tear-line::after {
-    @apply -right-3.5 -top-[15px] sm:-bottom-3.5 sm:-left-[15px] sm:right-auto sm:top-auto;
+    @apply h-14 w-full rounded-2xl border border-edge bg-white px-4 placeholder:text-soft aria-[invalid=true]:border-danger;
   }
   .button {
-    @apply inline-flex h-12 items-center justify-center whitespace-nowrap rounded-md px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full px-6 font-semibold transition-transform duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
   }
   .button-primary {
-    @apply button bg-sign hover:bg-sign-dark;
+    @apply button bg-ink text-white hover:bg-black;
   }
   .button-secondary {
-    @apply button border border-muted/60 bg-white hover:bg-page;
+    @apply button bg-wall text-ink hover:bg-line;
   }
   .button-danger {
-    @apply button bg-danger text-white hover:bg-danger/90;
+    @apply button bg-danger text-white;
+  }
+  .text-link {
+    @apply font-medium underline decoration-1 underline-offset-[5px] hover:decoration-2;
+  }
+
+  /*
+   * The aeroplane window. It has no images in it: every edge is a gradient or
+   * a shadow. From the outside in, it goes frame, recess, glass, shade.
+   */
+  .window {
+    @apply relative;
+    aspect-ratio: 0.7;
+  }
+  .window-frame {
+    @apply absolute inset-0;
+    border-radius: 47% / 35%;
+    background: linear-gradient(155deg, #fdfdfd, #d9dce0 60%, #c6cad0);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.7),
+      0 50px 70px -30px rgb(30 40 55 / 0.4),
+      0 8px 18px rgb(30 40 55 / 0.12),
+      inset 0 2px 3px #fff,
+      inset 0 -5px 12px rgb(40 50 65 / 0.2);
+  }
+  .window-recess {
+    @apply absolute;
+    inset: 6.6% 9.4%;
+    border-radius: 46% / 34%;
+    background: linear-gradient(160deg, #aeb3ba, #eff0f2 45%, #fff);
+    box-shadow:
+      inset 0 14px 26px rgb(25 32 44 / 0.42),
+      inset 0 -3px 5px #fff;
+  }
+  .window-glass {
+    @apply absolute overflow-hidden;
+    inset: 11% 15.5%;
+    border-radius: 45% / 33%;
+    /* Seen for a moment before the sky is drawn, or if it can't be drawn. */
+    background: linear-gradient(#2d5fae, #8fbbe4 38%, #f8cf9f 55%, #e9ddd8 80%);
+    box-shadow: 0 0 0 3px #8b919a;
+  }
+  .window-glass::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 10px 26px rgb(10 20 40 / 0.5),
+      inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  }
+  .window-shade {
+    @apply absolute;
+    inset: -2px -2px auto;
+    height: 103%;
+    background: linear-gradient(
+      #f3f4f5,
+      #e4e6e9 88%,
+      #cfd3d8 95%,
+      #f7f8f9 96%,
+      #c9cdd2
+    );
+    box-shadow: 0 10px 18px rgb(10 20 40 / 0.35);
+    transform: translateY(-52%);
+    transition: transform 1.5s cubic-bezier(0.22, 0.8, 0.2, 1);
+  }
+  .window-shade[data-open="true"] {
+    transform: translateY(-103%);
+  }
+  /* The little handle you pull. */
+  .window-shade::after {
+    content: "";
+    @apply absolute left-[37%] w-[26%] rounded-full;
+    bottom: 4.2%;
+    height: 7px;
+    background: #c2c7cd;
+    box-shadow:
+      inset 0 2px 2px rgb(30 40 55 / 0.3),
+      0 1px #fff;
+  }
+
+  /*
+   * Opens and closes smoothly without us having to know how tall the content
+   * is. While closed it's also invisible, which keeps the Tab key out of it.
+   */
+  .unfold {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.5s cubic-bezier(0.22, 0.8, 0.2, 1),
+      visibility 0.5s;
+  }
+  .unfold[data-open="true"] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  .unfold > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .pass-arrives {
+    animation: pass-arrives 1.2s 0.35s cubic-bezier(0.22, 0.8, 0.2, 1) backwards;
+  }
+  .plane-crosses {
+    animation: plane-crosses 2.4s cubic-bezier(0.45, 0.1, 0.5, 0.95) forwards;
+  }
+}
+
+@keyframes pass-arrives {
+  from {
+    opacity: 0;
+    transform: translateY(70%) rotate(3deg);
+  }
+}
+
+@keyframes plane-crosses {
+  from {
+    transform: translate(-12vw, 24vh) rotate(6deg);
+  }
+  to {
+    transform: translate(108vw, -10vh) rotate(-8deg);
+  }
+}
+
+/* Some people get dizzy from motion and tell their device so. Respect that. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+  .plane-crosses {
+    display: none;
   }
 }

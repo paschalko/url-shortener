@@ -23,19 +23,19 @@ export function messagePage({ title, detail }: { title: string; detail: string }
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: #eef1f5;
-      color: #14181f;
-      font: 18px/1.5 system-ui, sans-serif;
+      background: linear-gradient(100deg, #f4f5f6, #dde0e4);
+      color: #15171a;
+      font: 19px/1.5 system-ui, sans-serif;
     }
-    main { max-width: 26rem; padding: 2rem; }
-    h1 { margin: 0 0 0.5rem; font-size: 2rem; line-height: 1.15; }
-    p { margin: 0 0 1.5rem; color: #4a5361; }
+    main { max-width: 34rem; padding: 2rem; }
+    h1 { margin: 0 0 1rem; font-size: clamp(2.6rem, 9vw, 4.5rem); line-height: 1; letter-spacing: -0.04em; }
+    p { margin: 0 0 1.5rem; color: #5d636b; }
     a {
       display: inline-block;
-      padding: 0.65rem 1.1rem;
-      border-radius: 6px;
-      background: #ffc820;
-      color: #14181f;
+      padding: 0.7rem 1.5rem;
+      border-radius: 99px;
+      background: #15171a;
+      color: #fff;
       font-weight: 600;
       text-decoration: none;
     }

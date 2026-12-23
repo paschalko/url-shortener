@@ -9,14 +9,14 @@ import NotFoundPage from "./pages/NotFoundPage";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <header className="bg-ink">
-        <div className="mx-auto max-w-4xl px-4 py-4">
-          <Link to="/" className="text-xl font-semibold text-sign focus-visible:outline-sign">
-            URL Shortener
-          </Link>
-        </div>
+      <header className="page flex h-20 items-center justify-between font-semibold">
+        <Link to="/">URL Shortener</Link>
+        {/* A plain link, because the browser then does the scrolling for us. */}
+        <a href="/#your-links" className="font-medium">
+          Your links
+        </a>
       </header>
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
+      <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/links/:slug" element={<LinkPage />} />

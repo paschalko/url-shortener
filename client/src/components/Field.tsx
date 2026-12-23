@@ -23,7 +23,7 @@ export default function Field({ label, hint, error, ...input }: Props) {
         {...input}
       />
       {message && (
-        <p id={`${id}-message`} className={`mt-1.5 text-base ${error ? "text-danger" : "text-muted"}`}>
+        <p id={`${id}-message`} className={`mt-1.5 text-base ${error ? "text-danger" : "text-soft"}`}>
           {message}
         </p>
       )}

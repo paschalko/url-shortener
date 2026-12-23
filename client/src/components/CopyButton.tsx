@@ -5,7 +5,7 @@ interface Props {
   className?: string;
 }
 
-const LABELS = { idle: "Copy", copied: "Copied", failed: "Copy failed" };
+const LABELS = { idle: "Copy link", copied: "Copied", failed: "Copy failed" };
 
 export default function CopyButton({ text, className = "button-secondary" }: Props) {
   const [status, setStatus] = useState<keyof typeof LABELS>("idle");

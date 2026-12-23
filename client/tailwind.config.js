@@ -3,18 +3,24 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
-      // Borrowed from airport signs: near-black on yellow, on a cool grey.
+      // The page itself is as quiet as a cabin wall. All the colour comes from
+      // the sky in the window, so there is no brand accent in here on purpose.
       colors: {
-        ink: "#14181f",
-        muted: "#4a5361",
-        line: "#c9d0da",
-        page: "#eef1f5",
-        sign: { DEFAULT: "#ffc820", dark: "#f2b600" },
-        danger: "#b3261e",
+        ink: "#15171a",
+        soft: "#5d636b",
+        wall: "#eceef0",
+        line: "#d5d9de",
+        edge: "#858c95",
+        good: "#1c6b3c",
+        warn: "#8a4f00",
+        danger: "#a3231b",
       },
       fontFamily: {
-        sans: ["Barlow", "system-ui", "sans-serif"],
-        mono: ["B612 Mono", "ui-monospace", "monospace"],
+        sans: ["Instrument Sans Variable", "system-ui", "sans-serif"],
+      },
+      boxShadow: {
+        float: "0 1px 2px rgb(20 30 45 / 0.08), 0 18px 40px -18px rgb(20 30 45 / 0.28)",
+        pass: "0 2px 4px rgb(15 25 45 / 0.12), 0 36px 50px -18px rgb(15 25 45 / 0.42)",
       },
     },
   },

@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { createLink, toApiError, type FieldErrors, type ShortLink } from "../lib/api";
 import { fromLocalInput, toLocalInput } from "../lib/dates";
 import { INVALID_URL_MESSAGE, parseUrlInput } from "../lib/url";
@@ -16,9 +16,6 @@ const EMPTY = {
   campaign: "",
 };
 
-/** What the server calls the fields inside the "Limits" section. */
-const LIMIT_FIELDS = ["expiresAt", "maxClicks", "fallbackUrl"];
-
 interface Props {
   onCreated: (link: ShortLink) => void;
 }
@@ -34,7 +31,7 @@ export default function ShortenForm({ onCreated }: Props) {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const limits = useRef<HTMLDetailsElement>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false);
 
   function clearErrors() {
     setErrors({});
@@ -56,9 +53,10 @@ export default function ShortenForm({ onCreated }: Props) {
 
   function showErrors(fields: FieldErrors) {
     setErrors(fields);
-    // An error inside a closed section would be invisible, so open it.
-    if (limits.current && LIMIT_FIELDS.some((field) => field in fields)) {
-      limits.current.open = true;
+    // Everything except the link itself sits in the options, and an error in
+    // there would be invisible while they are closed.
+    if (Object.keys(fields).some((field) => field !== "destinationUrl")) {
+      setOptionsOpen(true);
     }
   }
 
@@ -106,98 +104,114 @@ export default function ShortenForm({ onCreated }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="panel space-y-6">
+    <form
+      onSubmit={submit}
+      // The browser checks some fields for us, but it can't point at a problem
+      // inside closed options, and the button would seem dead. So open them.
+      onInvalidCapture={() => setOptionsOpen(true)}
+    >
       {/* This is a text input and not type="url", because the browser would then
           turn down "example.com" for having no https://. We add that ourselves. */}
-      <Field
-        label="Long URL"
-        inputMode="url"
-        autoCapitalize="none"
-        autoComplete="off"
-        spellCheck={false}
-        placeholder="https://example.com/a/very/long/address"
-        autoFocus
-        error={errors.destinationUrl}
-        {...bind("url")}
-      />
+      <div className="flex max-w-[620px] flex-col rounded-[28px] bg-white p-2 shadow-float focus-within:outline focus-within:outline-2 focus-within:outline-offset-[3px] sm:flex-row sm:rounded-full">
+        <input
+          aria-label="Long link"
+          aria-invalid={Boolean(errors.destinationUrl)}
+          aria-describedby={errors.destinationUrl ? "link-error" : undefined}
+          className="h-14 min-w-0 shrink-0 rounded-full sm:flex-1 sm:shrink bg-transparent px-5 outline-none placeholder:text-soft"
+          inputMode="url"
+          autoCapitalize="none"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="Paste a long link"
+          {...bind("url")}
+        />
+        <button type="submit" disabled={submitting} className="button-primary h-14 px-8">
+          {submitting ? "Shortening…" : "Shorten"}
+        </button>
+      </div>
+      {errors.destinationUrl && (
+        <p id="link-error" role="alert" className="ml-5 mt-3 text-danger">
+          {errors.destinationUrl}
+        </p>
+      )}
+      {formError && (
+        <p role="alert" className="ml-5 mt-3 text-danger">
+          {formError}
+        </p>
+      )}
 
-      <EndingPicker
-        style={endingStyle}
-        onStyleChange={(style) => {
-          setEndingStyle(style);
-          clearErrors();
-        }}
-        slug={values.slug}
-        onSlugChange={(slug) => change("slug", slug)}
-        error={errors.slug}
-        suggestions={suggestions}
-      />
-
-      {/* If the browser finds a problem in here while the section is closed, it
-          has nowhere to show its message and the button seems dead. Opening the
-          section first avoids that. */}
-      <details
-        ref={limits}
-        onInvalidCapture={(event) => {
-          event.currentTarget.open = true;
-        }}
+      <button
+        type="button"
+        aria-expanded={optionsOpen}
+        aria-controls="link-options"
+        onClick={() => setOptionsOpen(!optionsOpen)}
+        className="text-link mt-6 text-left"
       >
-        <summary className="w-fit cursor-pointer font-medium">Limits: expiry and seats</summary>
-        <div className="mt-4 grid gap-5 sm:grid-cols-2">
-          <Field
-            label="Boards until"
-            type="datetime-local"
-            min={toLocalInput(new Date())}
-            hint="In your time zone. Leave empty for no end date."
-            error={errors.expiresAt}
-            {...bind("expiresAt")}
-          />
-          <Field
-            label="Seats"
-            type="number"
-            min={1}
-            max={1_000_000}
-            placeholder="50"
-            hint="How many clicks to let in. Leave empty for no limit."
-            error={errors.maxClicks}
-            {...bind("maxClicks")}
-          />
-          {canStopWorking && (
-            <div className="sm:col-span-2">
+        {optionsOpen ? "Hide options" : "Add an expiry, seats or your own ending"}
+      </button>
+
+      <div id="link-options" className="unfold max-w-[620px]" data-open={optionsOpen}>
+        <div>
+          <div className="mt-5 space-y-6 rounded-[28px] bg-white p-5 sm:p-7">
+            <EndingPicker
+              style={endingStyle}
+              onStyleChange={(style) => {
+                setEndingStyle(style);
+                clearErrors();
+              }}
+              slug={values.slug}
+              onSlugChange={(slug) => change("slug", slug)}
+              error={errors.slug}
+              suggestions={suggestions}
+            />
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field
+                label="Boards until"
+                type="datetime-local"
+                min={toLocalInput(new Date())}
+                hint="Leave empty for no end date."
+                error={errors.expiresAt}
+                {...bind("expiresAt")}
+              />
+              <Field
+                label="Seats"
+                type="number"
+                min={1}
+                max={1_000_000}
+                placeholder="Unlimited"
+                hint="How many clicks to let in."
+                error={errors.maxClicks}
+                {...bind("maxClicks")}
+              />
+            </div>
+
+            {canStopWorking && (
               <Field
                 label="Send late visitors to"
                 inputMode="url"
                 autoCapitalize="none"
                 placeholder="https://example.com/other-dates"
-                hint="Optional. Without this, they see a message that the link has closed."
+                hint="Without this, they see a message that the link has closed."
                 error={errors.fallbackUrl}
                 {...bind("fallbackUrl")}
               />
-            </div>
-          )}
-        </div>
-      </details>
+            )}
 
-      <details>
-        <summary className="w-fit cursor-pointer font-medium">Campaign tags</summary>
-        <p className="mt-3 text-muted">
-          We add these to the destination, so your analytics can tell where visits came from.
-        </p>
-        <div className="mt-3 grid gap-5 sm:grid-cols-3">
-          <Field label="Source" placeholder="newsletter" maxLength={100} {...bind("source")} />
-          <Field label="Medium" placeholder="email" maxLength={100} {...bind("medium")} />
-          <Field label="Campaign" placeholder="summer" maxLength={100} {...bind("campaign")} />
+            <fieldset>
+              <legend className="font-medium">Campaign tags</legend>
+              <p className="text-base text-soft">
+                Added to the destination, so your analytics can tell visits apart.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <Field label="Source" placeholder="newsletter" maxLength={100} {...bind("source")} />
+                <Field label="Medium" placeholder="email" maxLength={100} {...bind("medium")} />
+                <Field label="Campaign" placeholder="summer" maxLength={100} {...bind("campaign")} />
+              </div>
+            </fieldset>
+          </div>
         </div>
-      </details>
-
-      {formError && (
-        <p role="alert" className="text-danger">
-          {formError}
-        </p>
-      )}
-      <button type="submit" disabled={submitting} className="button-primary w-full sm:w-auto">
-        {submitting ? "Shortening…" : "Shorten link"}
-      </button>
+      </div>
     </form>
   );
 }

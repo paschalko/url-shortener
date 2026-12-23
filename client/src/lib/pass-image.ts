@@ -1,6 +1,6 @@
 import type { ShortLink } from "./api";
 import { formatDateTime } from "./dates";
-import { withoutScheme } from "./url";
+import { splitShortUrl } from "./url";
 
 /**
  * Draws a link as a boarding pass picture that people can post or send.
@@ -19,20 +19,14 @@ const STUB_X = 800;
 const NOTCH_RADIUS = 22;
 const QR_SIZE = 248;
 
-const INK = "#14181f";
-const YELLOW = "#ffc820";
-
-const MONO = '"B612 Mono", monospace';
-const SANS = "Barlow, sans-serif";
+const INK = "#15171a";
+const SOFT = "#5d636b";
+const FONT = '"Instrument Sans Variable", sans-serif';
 
 export async function createPassImage(link: ShortLink, qrCode: SVGElement): Promise<File> {
   // A canvas doesn't wait for fonts by itself. If they weren't ready yet, the
   // picture would quietly come out in the wrong one.
-  await Promise.all([
-    document.fonts.load(`700 60px ${MONO}`),
-    document.fonts.load(`500 26px ${SANS}`),
-    document.fonts.load(`600 34px ${SANS}`),
-  ]);
+  await document.fonts.load(`600 60px ${FONT}`);
   const qrImage = await svgToImage(qrCode);
 
   const canvas = document.createElement("canvas");
@@ -49,25 +43,30 @@ export async function createPassImage(link: ShortLink, qrCode: SVGElement): Prom
   return new File([blob], `boarding-pass-${link.slug}.png`, { type: "image/png" });
 }
 
-/** The yellow card on a dark background, with a tear line and two notches. */
+/** A white pass in front of the same sky as the window on the home page. */
 function drawPaper(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = INK;
+  const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+  sky.addColorStop(0, "#2d5fae");
+  sky.addColorStop(0.5, "#8fbbe4");
+  sky.addColorStop(0.85, "#f8cf9f");
+  sky.addColorStop(1, "#f3ddcd");
+  ctx.fillStyle = sky;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  ctx.fillStyle = YELLOW;
+  ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.roundRect(MARGIN, MARGIN, WIDTH - 2 * MARGIN, HEIGHT - 2 * MARGIN, 24);
+  ctx.roundRect(MARGIN, MARGIN, WIDTH - 2 * MARGIN, HEIGHT - 2 * MARGIN, 32);
   ctx.fill();
 
-  // The notches are just circles in the background colour.
-  ctx.fillStyle = INK;
+  // Paint two circles of sky over the edges, and they look like cut-out notches.
+  ctx.fillStyle = sky;
   for (const y of [MARGIN, HEIGHT - MARGIN]) {
     ctx.beginPath();
     ctx.arc(STUB_X, y, NOTCH_RADIUS, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = "#b9bfc7";
   ctx.lineWidth = 3;
   ctx.setLineDash([12, 12]);
   ctx.beginPath();
@@ -79,17 +78,13 @@ function drawPaper(ctx: CanvasRenderingContext2D): void {
 function drawDetails(ctx: CanvasRenderingContext2D, link: ShortLink): void {
   const x = MARGIN + PADDING;
   const maxWidth = STUB_X - PADDING - x;
-  ctx.fillStyle = INK;
-
-  ctx.font = `600 34px ${SANS}`;
-  ctx.fillText("Boarding pass", x, 128);
-
   // The address and the ending go on separate lines, so that the ending, which
   // is the part people remember, can be as big as possible.
-  const shortUrl = withoutScheme(link.shortUrl);
-  const slash = shortUrl.lastIndexOf("/");
-  fitText(ctx, shortUrl.slice(0, slash + 1), x, 236, maxWidth, 36);
-  fitText(ctx, link.slug, x, 318, maxWidth, 76);
+  const { host, ending } = splitShortUrl(link.shortUrl);
+  ctx.fillStyle = SOFT;
+  fitText(ctx, `${host}/`, x, 158, maxWidth, 38);
+  ctx.fillStyle = INK;
+  fitText(ctx, ending, x, 254, maxWidth, 96);
 
   drawLabelled(ctx, "Destination", new URL(link.destinationUrl).hostname, x, 412, maxWidth);
   // A picture can't update itself, so we don't print how many seats are left.
@@ -108,17 +103,12 @@ function drawDetails(ctx: CanvasRenderingContext2D, link: ShortLink): void {
 function drawStub(ctx: CanvasRenderingContext2D, qrImage: HTMLImageElement): void {
   const centre = (STUB_X + WIDTH - MARGIN) / 2;
   const left = centre - QR_SIZE / 2;
-  const top = 150;
+  const top = 156;
 
-  // Phones scan a code more reliably with a plain white border around it.
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.roundRect(left - 20, top - 20, QR_SIZE + 40, QR_SIZE + 40, 12);
-  ctx.fill();
   ctx.drawImage(qrImage, left, top, QR_SIZE, QR_SIZE);
 
   ctx.fillStyle = INK;
-  ctx.font = `600 34px ${SANS}`;
+  ctx.font = `600 34px ${FONT}`;
   ctx.textAlign = "center";
   ctx.fillText("Scan to board", centre, 490);
   ctx.textAlign = "left";
@@ -132,9 +122,11 @@ function drawLabelled(
   y: number,
   maxWidth: number,
 ): void {
-  ctx.font = `500 26px ${SANS}`;
-  ctx.fillText(label, x, y - 38);
-  ctx.font = `600 34px ${SANS}`;
+  ctx.fillStyle = SOFT;
+  ctx.font = `400 27px ${FONT}`;
+  ctx.fillText(label, x, y - 40);
+  ctx.fillStyle = INK;
+  ctx.font = `600 33px ${FONT}`;
   ctx.fillText(shorten(ctx, value, maxWidth), x, y);
 }
 
@@ -147,10 +139,10 @@ function fitText(
   maxWidth: number,
   maxSize: number,
 ): void {
-  ctx.font = `700 ${maxSize}px ${MONO}`;
+  ctx.font = `600 ${maxSize}px ${FONT}`;
   const width = ctx.measureText(text).width;
   if (width > maxWidth) {
-    ctx.font = `700 ${Math.floor((maxSize * maxWidth) / width)}px ${MONO}`;
+    ctx.font = `600 ${Math.floor((maxSize * maxWidth) / width)}px ${FONT}`;
   }
   ctx.fillText(text, x, y);
 }

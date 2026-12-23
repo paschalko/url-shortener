@@ -29,15 +29,15 @@ export default function EndingPicker({
 }: Props) {
   return (
     <fieldset>
-      <legend className="mb-1.5 font-medium">Link ending</legend>
+      <legend className="mb-2 font-medium">Link ending</legend>
 
       {/* These are ordinary radio buttons underneath, so the arrow keys and
           screen readers work the way people expect. */}
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-3 rounded-2xl bg-wall p-1">
         {STYLES.map(({ value, label, example }) => (
           <label
             key={value}
-            className="flex cursor-pointer items-baseline justify-between gap-3 rounded-md border border-muted/60 px-3 py-2.5 hover:bg-page has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink sm:block"
+            className="cursor-pointer rounded-xl px-2 py-2.5 text-center transition-colors has-[:checked]:bg-white has-[:checked]:shadow-float has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink"
           >
             <input
               type="radio"
@@ -46,8 +46,8 @@ export default function EndingPicker({
               checked={style === value}
               onChange={() => onStyleChange(value)}
             />
-            <span className="font-medium">{label}</span>
-            <span className="block font-mono text-sm">{example}</span>
+            <span className="block font-semibold">{label}</span>
+            <span className="block truncate text-[15px] text-soft">{example}</span>
           </label>
         ))}
       </div>
@@ -57,7 +57,6 @@ export default function EndingPicker({
           <Field
             label="Your ending"
             placeholder="summer-sale"
-            autoFocus
             required
             autoCapitalize="none"
             autoComplete="off"
@@ -75,7 +74,7 @@ export default function EndingPicker({
                   key={suggestion}
                   type="button"
                   onClick={() => onSlugChange(suggestion)}
-                  className="rounded-md bg-sign px-3 py-1.5 font-mono text-base hover:bg-sign-dark"
+                  className="rounded-full bg-wall px-4 py-2 text-base font-semibold hover:bg-line"
                 >
                   {suggestion}
                 </button>

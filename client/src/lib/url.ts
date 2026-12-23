@@ -21,3 +21,9 @@ export function parseUrlInput(input: string): string | null {
 
 /** Drops the scheme for display. */
 export const withoutScheme = (url: string) => url.replace(/^https?:\/\//, "");
+
+/** Splits "http://short.link/abc" into "short.link" and "abc". */
+export function splitShortUrl(shortUrl: string): { host: string; ending: string } {
+  const { host, pathname } = new URL(shortUrl);
+  return { host, ending: pathname.slice(1) };
+}

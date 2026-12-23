@@ -51,7 +51,7 @@ export default function EditLinkForm({ link, onSaved, onCancel }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="panel space-y-5">
+    <form onSubmit={submit} className="max-w-[620px] space-y-5 rounded-[28px] bg-white p-5 sm:p-7">
       <Field
         label="Destination"
         inputMode="url"

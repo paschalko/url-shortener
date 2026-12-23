@@ -110,6 +110,16 @@ export const getLink = async (slug: string) =>
 export const getStats = async (slug: string) =>
   (await request<{ stats: LinkStats }>("GET", `${linkPath(slug)}/stats`)).stats;
 
+/** Opens a connection that stays open. See live-clicks.ts for the rest. */
+export async function openClickStream(slug: string, signal: AbortSignal) {
+  const response = await fetch(`${API_URL}/api/links${linkPath(slug)}/live`, {
+    headers: { "X-Owner-Token": ownerToken() },
+    signal,
+  });
+  if (!response.ok || !response.body) throw new ApiError("Live clicks are not available.");
+  return response.body;
+}
+
 export const updateLink = async (slug: string, changes: LinkChanges) =>
   (await request<{ link: ShortLink }>("PATCH", linkPath(slug), changes)).link;
 

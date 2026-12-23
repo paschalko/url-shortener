@@ -8,10 +8,10 @@ interface Props {
 }
 
 const LABELS = {
-  idle: "Share boarding pass",
+  idle: "Share pass",
   working: "Printing…",
-  saved: "Saved to downloads",
-  failed: "That didn't work. Try again",
+  saved: "Pass saved",
+  failed: "Try again",
 };
 
 /**
@@ -46,7 +46,7 @@ export default function SharePassButton({ link, qrCode }: Props) {
       type="button"
       onClick={share}
       disabled={status === "working"}
-      className="button border border-ink hover:bg-sign-dark"
+      className="button-secondary"
     >
       <span aria-live="polite">{LABELS[status]}</span>
     </button>
