@@ -2,6 +2,14 @@
 
 Turn a long link into a short one, decide who gets in and for how long, and watch people arrive.
 
+![Making a link with two seats, and watching them run out](docs/demo.webp)
+
+[Watch the 35-second demo](docs/demo.mp4) (no sound, with captions)
+
+| Your new link | Clicks as they happen |
+| --- | --- |
+| ![The home page with a boarding pass in front of an aeroplane window](docs/home.jpg) | ![A link's page with its live click count](docs/link-page.jpg) |
+
 ## Run it
 
 You need Docker with Docker Compose. Nothing else.

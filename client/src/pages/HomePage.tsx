@@ -48,7 +48,7 @@ export default function HomePage() {
           </div>
           <div
             role="status"
-            className="relative z-10 lg:absolute lg:-bottom-10 lg:right-[-4%] lg:w-[min(36rem,43vw)]"
+            className="relative z-10 lg:absolute lg:-bottom-10 lg:right-[-13%] lg:w-[min(36rem,43vw)]"
           >
             {latest && (
               // The key makes the pass arrive again for every new link.
